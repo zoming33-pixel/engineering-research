@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程硕士实践成果评价研究资料库</title>
+<style>
+:root{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#233449;background:#f5f7fa;line-height:1.6}*{box-sizing:border-box}body{margin:0}header{background:#20374e;color:white;padding:30px max(22px,calc((100vw - 1120px)/2));}header h1{font-size:24px;margin:4px 0}header p{margin:0;color:#c8d7e5;font-size:13px;letter-spacing:.08em}main{max-width:1120px;margin:24px auto;padding:0 18px}button,input,select,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid #d3dbe4;border-radius:7px;padding:8px 13px;color:#20374e}button:hover{border-color:#527ca6}button.active,button.primary{background:#20374e;color:white;border-color:#20374e}nav,.tools,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav{margin-bottom:20px}.layout{display:grid;grid-template-columns:230px 1fr;gap:18px}.panel{background:white;border:1px solid #e1e6ed;border-radius:10px;padding:18px;min-width:0}aside button{display:block;width:100%;text-align:left;margin-bottom:7px}h2{font-size:19px;margin:0 0 12px}h3{font-size:17px;margin:0 0 6px}input,select,textarea{border:1px solid #ccd6e1;border-radius:6px;padding:8px 10px;width:100%;background:white;color:inherit}textarea{resize:vertical;min-height:90px}.tools input{flex:1;min-width:150px}.tools select{width:auto;max-width:100%}.muted{color:#6b7785;font-size:13px}.record{border-top:1px solid #e3e8ee;padding:17px 0}.record p{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0}.record a{color:#255b91;overflow-wrap:anywhere}.record .actions{margin-top:12px}.empty{text-align:center;padding:55px 12px;color:#6b7785}.danger{color:#a43d36}dialog{width:min(680px,94vw);max-height:90vh;overflow:auto;border:1px solid #ccd6e1;border-radius:12px;padding:24px;color:inherit}dialog::backdrop{background:#172b4088}form label{display:block;font-size:13px;margin:10px 0 4px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}footer{padding:18px 0;font-size:12px;color:#6b7785}.notice{padding:9px 12px;background:#edf2f7;border-radius:6px;font-size:13px;margin:0 0 18px}#message{min-height:1.6em;margin:8px 0;color:#315c45;font-size:13px}@media(max-width:650px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:6px}aside button{margin:0;font-size:13px}.pair{grid-template-columns:1fr}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><p>RESEARCH LIBRARY / V1.0</p><h1>工程硕士实践成果评价国际比较研究</h1><p>四国资料 · 原始证据 · 制度比较</p></header>
+<main>
+<div class="notice">本地资料库：修改保存在当前浏览器，请定期导出 JSON 备份。网站不自动上传、同步或检索资料。</div>
+<nav id="countries" aria-label="国家"></nav>
+<div class="layout"><aside class="panel" id="categories" aria-label="分类"></aside>
+<section class="panel"><h2 id="heading"></h2><div class="tools"><input id="search" type="search" placeholder="搜索题名、高校、证据或关键词" aria-label="搜索"><select id="filter" aria-label="核验状态"><option value="">全部状态</option><option>待核验</option><option>已取得原文</option><option>已核验</option><option>已完成编码</option></select><button id="add" class="primary">＋ 新增资料</button></div>
+<div class="tools" style="margin-top:9px"><button id="export">导出全部 JSON</button><button id="import">导入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden style="display:none"></div><p id="message" role="status"></p><p id="count" class="muted"></p><div id="records"></div></section></div>
+<footer>资料状态由研究者核验后填写。未取得的原文和未验证的结论请勿标记为已核验。</footer>
+</main>
+<dialog id="editor"><form id="form"><h2 id="formTitle">新增资料</h2>
+<div class="pair"><div><label for="country">国家 / 比较</label><select id="country" name="country"></select></div><div><label for="category">资料分类</label><select id="category" name="category"></select></div></div>
+<label for="title">资料题名 *</label><input id="title" name="title" required maxlength="500">
+<div class="pair"><div><label for="school">高校 / 发布机构</label><input id="school" name="school"></div><div><label for="program">专业 / 适用对象</label><input id="program" name="program"></div><div><label for="date">发布日期</label><input id="date" name="date" placeholder="YYYY-MM-DD 或年份"></div><div><label for="status">核验状态</label><select id="status" name="status"><option>待核验</option><option>已取得原文</option><option>已核验</option><option>已完成编码</option></select></div></div>
+<label for="url">原文链接（网页或在线 PDF）</label><input id="url" name="url" type="url" placeholder="https://...">
+<label for="dimension">对应研究维度</label><select id="dimension" name="dimension"><option value="">未分类 / 综合</option><option>成果来源</option><option>评价程序</option><option>评价主体</option><option>评价标准</option></select>
+<label for="original">原文摘录及条款 / 页码</label><textarea id="original" name="original"></textarea>
+<label for="translation">中文译文</label><textarea id="translation" name="translation"></textarea>
+<label for="fact">制度事实 / 比较分析</label><textarea id="fact" name="fact"></textarea>
+<label for="notes">备注、适用范围及反例</label><textarea id="notes" name="notes"></textarea>
+<div class="actions" style="margin-top:16px"><button class="primary" type="submit">保存</button><button id="cancel" type="button">取消</button></div></form></dialog>
+<script>
+'use strict';
+const countries={CHN:'中国',USA:'美国',GBR:'英国',JPN:'日本',COMPARE:'四国比较与本土借鉴'};
+const categories=['国家及地方政策','全国性调查研究','高校分类与筛查','高校制度文本','专业与实际案例','评价操作工具','四维度制度编码','代表性及反例审查'];
+const compare=['四国比较分析','本土借鉴'];
+const statuses=['待核验','已取得原文','已核验','已完成编码'];
+const dimensions=['','成果来源','评价程序','评价主体','评价标准'];
+const key='engineering-research-v1';
+const $=id=>document.getElementById(id);
+const fields=['country','category','title','school','program','date','status','url','dimension','original','translation','fact','notes'];
+let country='CHN',category=0,editing=null,records=[];
+function cats(c){return c==='COMPARE'?compare:categories;}
+function normalize(r){if(!r||typeof r!=='object'||Array.isArray(r)||!Object.hasOwn(countries,r.country)||!Number.isInteger(r.category)||r.category<0||r.category>=cats(r.country).length||typeof r.title!=='string'||!r.title.trim())throw Error('存在缺少题名、国家或有效分类的条目');const x={};for(const f of fields)x[f]=f==='category'?r[f]:typeof r[f]==='string'?r[f]:'';x.title=x.title.trim();x.status=statuses.includes(x.status)?x.status:'待核验';x.dimension=dimensions.includes(x.dimension)?x.dimension:'';if(x.url&&!safeUrl(x.url))throw Error('原文链接必须为 http 或 https');x.id=typeof r.id==='string'&&r.id?r.id:uid();return x;}
+function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}}
+function say(s){$('message').textContent=s;}
+try{const raw=localStorage.getItem(key);if(raw){const arr=JSON.parse(raw);if(!Array.isArray(arr))throw Error();records=arr.map(normalize);}}catch{say('本地数据读取失败，请从 JSON 备份恢复。');}
+function commit(next){try{localStorage.setItem(key,JSON.stringify(next));records=next;return true;}catch{say('无法保存到浏览器：请检查存储权限或空间。当前记录未修改。');return false;}}
+function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
+function button(text,fn,cls){const b=node('button',text,cls);b.type='button';b.onclick=fn;return b;}
+function render(){
+ $('countries').replaceChildren(...Object.entries(countries).map(([c,n])=>button(n,()=>{country=c;category=0;render();},c===country?'active':'')));
+ $('categories').replaceChildren(...cats(country).map((n,i)=>button(String(i+1).padStart(2,'0')+' '+n,()=>{category=i;render();},i===category?'active':'')));
+ $('heading').textContent=countries[country]+' / '+cats(country)[category];
+ const q=$('search').value.trim().toLowerCase(),status=$('filter').value;
+ const list=records.filter(r=>r.country===country&&r.category===category&&(!status||r.status===status)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+ $('count').textContent=`当前分类 ${list.length} 条 · 全库 ${records.length} 条`;
+ $('records').replaceChildren();
+ if(!list.length){$('records').append(node('div','暂无匹配资料，可新增或导入真实研究记录。','empty'));return;}
+ for(const r of list){const item=node('article',null,'record');item.append(node('h3',r.title),node('div',[r.school,r.program,r.date,r.status,r.dimension].filter(Boolean).join(' · '),'muted'));
+ if(r.url){const a=node('a','查看原始来源 / 在线 PDF');a.href=safeUrl(r.url);a.target='_blank';a.rel='noopener noreferrer';item.append(a);}
+ for(const [f,label] of [['original','原文'],['translation','译文'],['fact','制度事实 / 分析'],['notes','备注']])if(r[f]){const p=node('p');p.append(node('strong',label+'：'),document.createTextNode(r[f]));item.append(p);}
+ const act=node('div',null,'actions');act.append(button('编辑',()=>openEditor(r)),button('删除',()=>{if(confirm('删除此条资料？建议先导出备份。')&&commit(records.filter(x=>x.id!==r.id))){say('已删除');render();}},'danger'));item.append(act);$('records').append(item);}
+}
+function options(el,values,selected){el.replaceChildren(...values.map(([v,t])=>{const o=node('option',t);o.value=v;return o;}));el.value=String(selected);}
+function fillCats(c,i=0){options($('category'),cats(c).map((t,j)=>[j,t]),i);}
+function openEditor(r){editing=r?.id||null;$('form').reset();$('formTitle').textContent=r?'编辑资料':'新增资料';options($('country'),Object.entries(countries),r?.country||country);fillCats(r?.country||country,r?.category??category);if(r)for(const f of fields)$(f).value=r[f];$('editor').showModal();}
+$('country').onchange=()=>fillCats($('country').value);
+$('add').onclick=()=>openEditor();$('cancel').onclick=()=>$('editor').close();$('search').oninput=render;$('filter').onchange=render;
+$('form').onsubmit=e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(e.target));data.category=Number(data.category);data.id=editing||uid();const r=normalize(data);const next=editing?records.map(x=>x.id===editing?r:x):[r,...records];if(commit(next)){country=r.country;category=r.category;$('search').value='';$('filter').value='';$('editor').close();say('已保存到当前浏览器');render();}}catch(err){alert(err.message);}};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=node('a');a.href=u;a.download='research-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已发起 JSON 备份下载');};
+$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{const obj=JSON.parse(await file.text());const arr=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(arr))throw Error('需要 JSON 数组或包含 records 数组的备份文件');const incoming=arr.map(normalize);const map=new Map(records.map(r=>[r.id,r]));let added=0,skipped=0;for(const r of incoming){if(map.has(r.id)){skipped++;continue;}map.set(r.id,r);added++;}if(confirm(`将新增 ${added} 条，跳过同 ID 记录 ${skipped} 条；不会覆盖现有资料。继续？`)&&commit([...map.values()])){say(`导入完成：新增 ${added} 条，跳过 ${skipped} 条`);render();}}catch(err){say('导入失败：'+err.message);}finally{$('file').value='';}};
+render();
+</script>
+</body></html>
