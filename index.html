@@ -8,9 +8,9 @@
 </style>
 </head>
 <body>
-<header><p>RESEARCH LIBRARY / V1.0</p><h1>工程硕士实践成果评价国际比较研究</h1><p>四国资料 · 原始证据 · 制度比较</p></header>
+<header><p>RESEARCH LIBRARY / V1.1</p><h1>工程硕士实践成果评价国际比较研究</h1><p>四国资料 · 原始证据 · 制度比较</p></header>
 <main>
-<div class="notice">本地资料库：修改保存在当前浏览器，请定期导出 JSON 备份。网站不自动上传、同步或检索资料。</div>
+<div class="notice">公开资料由网站自动加载；个人新增、编辑及导入的数据仅保存在当前浏览器，不会上传。相同 ID 优先显示本地版本。<br><span id="syncStatus" role="status">正在读取公开资料…</span> <button id="refreshPublic" type="button">刷新公开资料</button></div>
 <nav id="countries" aria-label="国家"></nav>
 <div class="layout"><aside class="panel" id="categories" aria-label="分类"></aside>
 <section class="panel"><h2 id="heading"></h2><div class="tools"><input id="search" type="search" placeholder="搜索题名、高校、证据或关键词" aria-label="搜索"><select id="filter" aria-label="核验状态"><option value="">全部状态</option><option>待核验</option><option>已取得原文</option><option>已核验</option><option>已完成编码</option></select><button id="add" class="primary">＋ 新增资料</button></div>
@@ -38,7 +38,23 @@ const dimensions=['','成果来源','评价程序','评价主体','评价标准'
 const key='engineering-research-v1';
 const $=id=>document.getElementById(id);
 const fields=['country','category','title','school','program','date','status','url','dimension','original','translation','fact','notes'];
-let country='CHN',category=0,editing=null,records=[];
+let country='CHN',category=0,editing=null,records=[],publicRecords=[],loadingPublic=false;
+// records is the original local-only store; online updates never write to it.
+function mergedRecords(){const map=new Map(publicRecords.map(r=>[r.id,r]));for(const r of records)map.set(r.id,r);return [...map.values()];}
+async function loadPublic(){
+ if(loadingPublic)return;loadingPublic=true;$('refreshPublic').disabled=true;$('syncStatus').textContent='正在读取公开资料…';
+ try{
+  const response=await fetch('./data.json',{cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const obj=await response.json();if(!obj||!Array.isArray(obj.records))throw Error('公开资料格式错误');
+  const next=obj.records.map(normalize);if(new Set(next.map(r=>r.id)).size!==next.length)throw Error('公开资料编号重复');
+  publicRecords=next;
+  const localIds=new Set(records.map(r=>r.id));const overlap=next.filter(r=>localIds.has(r.id)).length;
+  $('syncStatus').textContent='公开资料 '+next.length+' 条 · 本地同编号优先 '+overlap+' 条'+(typeof obj.updated==='string'?' · 更新日期 '+obj.updated:'');
+  render();
+ }catch(err){$('syncStatus').textContent='公开资料读取失败；本地资料不受影响。可点击刷新重试。';}
+ finally{loadingPublic=false;$('refreshPublic').disabled=false;}
+}
 function cats(c){return c==='COMPARE'?compare:categories;}
 function normalize(r){if(!r||typeof r!=='object'||Array.isArray(r)||!Object.hasOwn(countries,r.country)||!Number.isInteger(r.category)||r.category<0||r.category>=cats(r.country).length||typeof r.title!=='string'||!r.title.trim())throw Error('存在缺少题名、国家或有效分类的条目');const x={};for(const f of fields)x[f]=f==='category'?r[f]:typeof r[f]==='string'?r[f]:'';x.title=x.title.trim();x.status=statuses.includes(x.status)?x.status:'待核验';x.dimension=dimensions.includes(x.dimension)?x.dimension:'';if(x.url&&!safeUrl(x.url))throw Error('原文链接必须为 http 或 https');x.id=typeof r.id==='string'&&r.id?r.id:uid();return x;}
 function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
@@ -53,23 +69,25 @@ function render(){
  $('categories').replaceChildren(...cats(country).map((n,i)=>button(String(i+1).padStart(2,'0')+' '+n,()=>{category=i;render();},i===category?'active':'')));
  $('heading').textContent=countries[country]+' / '+cats(country)[category];
  const q=$('search').value.trim().toLowerCase(),status=$('filter').value;
- const list=records.filter(r=>r.country===country&&r.category===category&&(!status||r.status===status)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
- $('count').textContent=`当前分类 ${list.length} 条 · 全库 ${records.length} 条`;
+ const list=mergedRecords().filter(r=>r.country===country&&r.category===category&&(!status||r.status===status)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+ $('count').textContent=`当前分类 ${list.length} 条 · 全库 ${mergedRecords().length} 条（公开与本地去重）`;
  $('records').replaceChildren();
  if(!list.length){$('records').append(node('div','暂无匹配资料，可新增或导入真实研究记录。','empty'));return;}
- for(const r of list){const item=node('article',null,'record');item.append(node('h3',r.title),node('div',[r.school,r.program,r.date,r.status,r.dimension].filter(Boolean).join(' · '),'muted'));
+ for(const r of list){const item=node('article',null,'record');item.append(node('h3',r.title),node('div',[r.school,r.program,r.date,r.status,r.dimension,records.some(x=>x.id===r.id)?'本地资料':'公开同步'].filter(Boolean).join(' · '),'muted'));
  if(r.url){const a=node('a','查看原始来源 / 在线 PDF');a.href=safeUrl(r.url);a.target='_blank';a.rel='noopener noreferrer';item.append(a);}
  for(const [f,label] of [['original','原文'],['translation','译文'],['fact','制度事实 / 分析'],['notes','备注']])if(r[f]){const p=node('p');p.append(node('strong',label+'：'),document.createTextNode(r[f]));item.append(p);}
- const act=node('div',null,'actions');act.append(button('编辑',()=>openEditor(r)),button('删除',()=>{if(confirm('删除此条资料？建议先导出备份。')&&commit(records.filter(x=>x.id!==r.id))){say('已删除');render();}},'danger'));item.append(act);$('records').append(item);}
+ const act=node('div',null,'actions');const isLocal=records.some(x=>x.id===r.id),isPublic=publicRecords.some(x=>x.id===r.id);act.append(button(isLocal?'编辑':'编辑为本地副本',()=>openEditor(r)));if(isLocal)act.append(button(isPublic?'移除本地副本':'删除',()=>{if(confirm(isPublic?'移除本地版本并恢复显示公开资料？':'删除此条本地资料？建议先导出备份。')&&commit(records.filter(x=>x.id!==r.id))){say('已移除本地记录');render();}},'danger'));item.append(act);$('records').append(item);}
 }
 function options(el,values,selected){el.replaceChildren(...values.map(([v,t])=>{const o=node('option',t);o.value=v;return o;}));el.value=String(selected);}
 function fillCats(c,i=0){options($('category'),cats(c).map((t,j)=>[j,t]),i);}
 function openEditor(r){editing=r?.id||null;$('form').reset();$('formTitle').textContent=r?'编辑资料':'新增资料';options($('country'),Object.entries(countries),r?.country||country);fillCats(r?.country||country,r?.category??category);if(r)for(const f of fields)$(f).value=r[f];$('editor').showModal();}
 $('country').onchange=()=>fillCats($('country').value);
 $('add').onclick=()=>openEditor();$('cancel').onclick=()=>$('editor').close();$('search').oninput=render;$('filter').onchange=render;
-$('form').onsubmit=e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(e.target));data.category=Number(data.category);data.id=editing||uid();const r=normalize(data);const next=editing?records.map(x=>x.id===editing?r:x):[r,...records];if(commit(next)){country=r.country;category=r.category;$('search').value='';$('filter').value='';$('editor').close();say('已保存到当前浏览器');render();}}catch(err){alert(err.message);}};
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=node('a');a.href=u;a.download='research-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已发起 JSON 备份下载');};
+$('form').onsubmit=e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(e.target));data.category=Number(data.category);data.id=editing||uid();const r=normalize(data);const next=editing&&records.some(x=>x.id===editing)?records.map(x=>x.id===editing?r:x):[r,...records];if(commit(next)){country=r.country;category=r.category;$('search').value='';$('filter').value='';$('editor').close();say('已保存到当前浏览器');render();}}catch(err){alert(err.message);}};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,records:mergedRecords()},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=node('a');a.href=u;a.download='research-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已发起 JSON 备份下载');};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];if(!file)return;try{const obj=JSON.parse(await file.text());const arr=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(arr))throw Error('需要 JSON 数组或包含 records 数组的备份文件');const incoming=arr.map(normalize);const map=new Map(records.map(r=>[r.id,r]));let added=0,skipped=0;for(const r of incoming){if(map.has(r.id)){skipped++;continue;}map.set(r.id,r);added++;}if(confirm(`将新增 ${added} 条，跳过同 ID 记录 ${skipped} 条；不会覆盖现有资料。继续？`)&&commit([...map.values()])){say(`导入完成：新增 ${added} 条，跳过 ${skipped} 条`);render();}}catch(err){say('导入失败：'+err.message);}finally{$('file').value='';}};
+$('refreshPublic').onclick=loadPublic;
 render();
+loadPublic();
 </script>
 </body></html>
