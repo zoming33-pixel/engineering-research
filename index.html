@@ -8,10 +8,10 @@
 </style>
 </head>
 <body>
-<header><p>RESEARCH LIBRARY / V1.2</p><h1>工程硕士实践成果评价国际比较研究</h1><p>四国资料 · 原始证据 · 制度比较</p></header>
+<header><p>RESEARCH LIBRARY / V1.2.1</p><h1>工程硕士实践成果评价国际比较研究</h1><p>四国资料 · 原始证据 · 制度比较</p></header>
 <main>
 <div class="notice">公开资料由网站自动加载；个人新增、编辑及导入的数据仅保存在当前浏览器，不会上传。相同 ID 优先显示本地版本。<br><span id="syncStatus" role="status">正在读取公开资料…</span> <button id="refreshPublic" type="button">刷新公开资料</button></div>
-<nav id="countries" aria-label="国家"></nav>
+<section class="panel" style="margin-bottom:18px" aria-label="原文PDF专区"><h2>原文 PDF 专区</h2><p id="pdfSummary" class="muted">正在读取公开资料中的 PDF 入口…</p><div id="pdfLibrary"></div></section><nav id="countries" aria-label="国家"></nav>
 <div class="layout"><aside class="panel" id="categories" aria-label="分类"></aside>
 <section class="panel"><h2 id="heading"></h2><div class="tools"><input id="search" type="search" placeholder="搜索题名、高校、证据或关键词" aria-label="搜索"><select id="filter" aria-label="核验状态"><option value="">全部状态</option><option>待核验</option><option>已取得原文</option><option>已核验</option><option>已完成编码</option></select><button id="add" class="primary">＋ 新增资料</button></div>
 <div class="tools" style="margin-top:9px"><button id="export">导出全部 JSON</button><button id="import">导入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden style="display:none"></div><p id="message" role="status"></p><p id="count" class="muted"></p><div id="records"></div></section></div>
@@ -40,7 +40,16 @@ const $=id=>document.getElementById(id);
 const fields=['country','category','title','school','program','date','status','url','dimension','original','translation','fact','notes'];
 let country='CHN',category=0,editing=null,records=[],publicRecords=[],loadingPublic=false;
 // records is the original local-only store; online updates never write to it.
-function mergedRecords(){const map=new Map(publicRecords.map(r=>[r.id,r]));for(const r of records)map.set(r.id,{...map.get(r.id),...r});return [...map.values()];}
+function mergedRecords(){const map=new Map(publicRecords.map(r=>[r.id,r]));for(const r of records){const p=map.get(r.id);const m={...p,...r};if(p){for(const f of ['pdfUrl','pdfLabel','backupUrl','backupLabel'])if(p[f])m[f]=p[f];}map.set(r.id,m);}return [...map.values()];}
+function renderPdfLibrary(){
+ const list=publicRecords.filter(r=>r.pdfUrl&&safeUrl(r.pdfUrl));
+ $('pdfSummary').textContent='当前公开资料 '+publicRecords.length+' 条，其中 '+list.length+' 条有原始 PDF 直链；这些是外部原文入口，并非本站已归档文件。';
+ $('pdfLibrary').replaceChildren();
+ for(const r of list){
+  const item=node('article',null,'record');item.append(node('h3',r.title),node('div',r.school+' · '+countries[r.country],'muted'));
+  const a=node('a','打开原始 PDF（外部来源）');a.href=safeUrl(r.pdfUrl);a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='display:inline-block;background:#20374e;color:white;padding:8px 13px;border-radius:7px;text-decoration:none;margin-top:8px';item.append(a);$('pdfLibrary').append(item);
+ }
+}
 async function loadPublic(){
  if(loadingPublic)return;loadingPublic=true;$('refreshPublic').disabled=true;$('syncStatus').textContent='正在读取公开资料…';
  try{
@@ -49,10 +58,11 @@ async function loadPublic(){
   const obj=await response.json();if(!obj||!Array.isArray(obj.records))throw Error('公开资料格式错误');
   const next=obj.records.map(normalize);if(new Set(next.map(r=>r.id)).size!==next.length)throw Error('公开资料编号重复');
   publicRecords=next;
+  renderPdfLibrary();
   const localIds=new Set(records.map(r=>r.id));const overlap=next.filter(r=>localIds.has(r.id)).length;
   $('syncStatus').textContent='公开资料 '+next.length+' 条 · 本地同编号优先 '+overlap+' 条'+(typeof obj.updated==='string'?' · 更新日期 '+obj.updated:'');
   render();
- }catch(err){$('syncStatus').textContent='公开资料读取失败；本地资料不受影响。可点击刷新重试。';}
+ }catch(err){$('syncStatus').textContent='公开资料读取失败；本地资料不受影响。可点击刷新重试。';$('pdfSummary').textContent='本次未能读取公开资料；请点击刷新公开资料重试。';}
  finally{loadingPublic=false;$('refreshPublic').disabled=false;}
 }
 function cats(c){return c==='COMPARE'?compare:categories;}
@@ -74,7 +84,7 @@ function render(){
  $('records').replaceChildren();
  if(!list.length){$('records').append(node('div','暂无匹配资料，可新增或导入真实研究记录。','empty'));return;}
  for(const r of list){const item=node('article',null,'record');item.append(node('h3',r.title),node('div',[r.school,r.program,r.date,r.status,r.dimension,records.some(x=>x.id===r.id)?'本地资料':'公开同步'].filter(Boolean).join(' · '),'muted'));
- const links=node('div',null,'actions');function addSource(label,url){if(!safeUrl(url))return;const a=node('a',label);a.href=safeUrl(url);a.target='_blank';a.rel='noopener noreferrer';links.append(a);}if(r.pdfUrl)addSource(r.pdfLabel||'原始 PDF',r.pdfUrl);if(r.url&&r.url!==r.pdfUrl)addSource(/\.pdf(?:[?#]|$)/i.test(r.url)?'原始 PDF 链接':'原始发布网页',r.url);if(r.backupUrl)addSource(r.backupLabel||'备用来源',r.backupUrl);if(links.childNodes.length)item.append(links);if(!r.pdfUrl&&!/\.pdf(?:[?#]|$)/i.test(r.url||''))item.append(node('div','尚未取得原始 PDF 直链；网页或附件入口不代表文件已归档。','muted'));
+ const links=node('div',null,'actions');function addSource(label,url){if(!safeUrl(url))return;const a=node('a',label);a.href=safeUrl(url);a.target='_blank';a.rel='noopener noreferrer';links.append(a);}if(r.pdfUrl)addSource('打开原始 PDF（外部来源）',r.pdfUrl);if(r.url&&r.url!==r.pdfUrl)addSource(/\.pdf(?:[?#]|$)/i.test(r.url)?'原始 PDF 链接':'原始发布网页',r.url);if(r.backupUrl)addSource(r.backupLabel||'备用来源',r.backupUrl);if(links.childNodes.length)item.append(links);if(!r.pdfUrl&&!/\.pdf(?:[?#]|$)/i.test(r.url||''))item.append(node('div','尚未取得原始 PDF 直链；网页或附件入口不代表文件已归档。','muted'));
  for(const [f,label] of [['original','原文'],['translation','译文'],['fact','制度事实 / 分析'],['notes','备注']])if(r[f]){const p=node('p');p.append(node('strong',label+'：'),document.createTextNode(r[f]));item.append(p);}
  const act=node('div',null,'actions');const isLocal=records.some(x=>x.id===r.id),isPublic=publicRecords.some(x=>x.id===r.id);act.append(button(isLocal?'编辑':'编辑为本地副本',()=>openEditor(r)));if(isLocal)act.append(button(isPublic?'移除本地副本':'删除',()=>{if(confirm(isPublic?'移除本地版本并恢复显示公开资料？':'删除此条本地资料？建议先导出备份。')&&commit(records.filter(x=>x.id!==r.id))){say('已移除本地记录');render();}},'danger'));item.append(act);$('records').append(item);}
 }
