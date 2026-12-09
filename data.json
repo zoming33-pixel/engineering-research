@@ -41,14 +41,16 @@
       "title": "关于做好专业学位研究生以实践成果申请学位工作的意见",
       "school": "国务院学位委员会办公室",
       "program": "",
-      "date": "2026-10",
-      "status": "待核验",
+      "date": "2026-09-14",
+      "status": "已核验",
       "url": "https://www.moe.gov.cn/srcsite/A22/moe_826/202610/t20261019_1455041.html",
       "dimension": "",
       "original": "",
       "translation": "",
-      "fact": "",
-      "notes": "公开来源索引，题名可能为检索描述；未逐条重新核验正文及适用范围。"
+      "fact": "学位办〔2026〕26号明确分类制定实施细则、评价标准及全流程工作指南，强化行业参与和利益冲突回避。",
+      "notes": "2026-12-09核验商务部全球法规网转载全文；教育部原始链接本次未能打开，保留原链接。",
+      "backupUrl": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=106938",
+      "backupLabel": "商务部全球法规网官方转载全文"
     },
     {
       "id": "CHN-1bd13fe816d9a1a5",
@@ -64,7 +66,9 @@
       "original": "",
       "translation": "",
       "fact": "产品设计和方案设计作为实践成果主要形式；允许同等水平其他成果；强调论证、展示、评鉴、答辩及两种申请路径质量等效。",
-      "notes": "沿用原资料包核验状态（2026-12-09）；请以官方原文及适用范围为准。"
+      "notes": "沿用原资料包核验状态（2026-12-09）；请以官方原文及适用范围为准。",
+      "pdfUrl": "https://meng.tsinghua.edu.cn/docs/2026-11/20261103151551147103.pdf",
+      "pdfLabel": "工程教指委《基本要求》原始PDF（14页）"
     },
     {
       "id": "CHN-9c1e3486244c44eb",
@@ -160,7 +164,9 @@
       "original": "",
       "translation": "",
       "fact": "",
-      "notes": "公开来源索引，题名可能为检索描述；未逐条重新核验正文及适用范围。"
+      "notes": "公开来源索引，题名可能为检索描述；未逐条重新核验正文及适用范围。",
+      "pdfUrl": "https://ute.buaa.edu.cn/__local/F/6F/45/6228C1F8FCF6F04E579862AEFF8_94A00DCF_23444.pdf",
+      "pdfLabel": "优秀实践成果名单公示PDF（4页；已读文本）"
     },
     {
       "id": "CHN-4c035f506fa94872",
@@ -208,7 +214,9 @@
       "original": "",
       "translation": "",
       "fact": "论证、中期、预答辩、鉴定、评阅和答辩；硕士总结报告送3份双盲评阅；专项答辩企业专家至少半数。",
-      "notes": "沿用原资料包核验状态（2026-12-09）；请以官方原文及适用范围为准。"
+      "notes": "沿用原资料包核验状态（2026-12-09）；请以官方原文及适用范围为准。",
+      "pdfUrl": "https://pi.zju.edu.cn/_upload/article/files/ae/75/3b47a85a443ebe6081d7d2d04872/69714e08-4bc9-4441-b639-395a7a861022.pdf",
+      "pdfLabel": "浙江大学实施细则原始PDF（6页）"
     },
     {
       "id": "CHN-cf3523e5771bcad3",
